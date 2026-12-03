@@ -32,8 +32,8 @@
 #define KTD3136_CTRL_LINEAR	BIT(1)
 #define KTD3136_PWM_DISABLE	0x9b	/* PWM off, CH1+CH2 like 0x1b */
 
-#define LM3697_REG_BRT_MSB	0x22
-#define LM3697_REG_BRT_LSB	0x23
+#define LM3697_REG_BRT_LSB	0x22
+#define LM3697_REG_BRT_MSB	0x23
 
 #define KTD3136_MAX_BRIGHTNESS	2047
 #define KTD3136_DEFAULT_BRIGHTNESS 1024
@@ -98,12 +98,12 @@ static int ktd3136_set_lm3697(struct ktd3136 *ktd, unsigned int brightness)
 	if (ret)
 		return ret;
 
-	/* LSB then MSB; the 11-bit code latches on the second write. */
-	ret = ktd3136_write(ktd, LM3697_REG_BRT_LSB, brightness & 0xff);
+	/* LSB (bits 2:0) first; MSB (bits 10:3) latches the 11-bit value. */
+	ret = ktd3136_write(ktd, LM3697_REG_BRT_LSB, brightness & 0x7);
 	if (ret)
 		return ret;
 
-	ret = ktd3136_write(ktd, LM3697_REG_BRT_MSB, (brightness >> 8) & 0x7);
+	ret = ktd3136_write(ktd, LM3697_REG_BRT_MSB, (brightness >> 3) & 0xff);
 	if (ret)
 		return ret;
 
